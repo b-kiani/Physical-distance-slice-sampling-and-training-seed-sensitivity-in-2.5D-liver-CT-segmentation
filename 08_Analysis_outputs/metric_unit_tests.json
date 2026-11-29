@@ -1,0 +1,83 @@
+[
+ {
+  "grid": "isotropic 1.5 mm",
+  "case": "concentric spheres, r 20 vs 23 mm",
+  "truth": 3.0,
+  "archived": 3.3541019662496847,
+  "pooled": 3.3541019662496847,
+  "conn26": 3.3541019662496847,
+  "mesh": 3.3081747887137616
+ },
+ {
+  "grid": "isotropic 1.5 mm",
+  "case": "equal spheres shifted 4 mm",
+  "truth": 3.8028081396693194,
+  "archived": 3.3541019662496847,
+  "pooled": 3.3541019662496847,
+  "conn26": 3.3541019662496847,
+  "mesh": 3.4861206629177444
+ },
+ {
+  "grid": "isotropic 1.5 mm",
+  "case": "identical sphere plus 6-mm-radius island",
+  "truth": null,
+  "archived": 13.583077707206124,
+  "pooled": 0.0,
+  "conn26": 12.0,
+  "mesh": 12.489974494590271
+ },
+ {
+  "grid": "anisotropic 0.8 x 0.8 x 5 mm",
+  "case": "concentric spheres, r 20 vs 23 mm",
+  "truth": 3.0,
+  "archived": 5.0,
+  "pooled": 5.0,
+  "conn26": 5.0,
+  "mesh": 5.00064790550427
+ },
+ {
+  "grid": "anisotropic 0.8 x 0.8 x 5 mm",
+  "case": "equal spheres shifted 4 mm",
+  "truth": 3.8028081396693194,
+  "archived": 3.5777087639996603,
+  "pooled": 3.5777087639996603,
+  "conn26": 3.2984845004941303,
+  "mesh": 3.7819800334936486
+ },
+ {
+  "grid": "anisotropic 0.8 x 0.8 x 5 mm",
+  "case": "identical sphere plus 6-mm-radius island",
+  "truth": null,
+  "archived": 11.142710621747302,
+  "pooled": 0.0,
+  "conn26": 10.430723848324243,
+  "mesh": 13.874383394325653
+ },
+ {
+  "grid": "coarse in-plane 3.0 x 3.0 x 1.5 mm",
+  "case": "concentric spheres, r 20 vs 23 mm",
+  "truth": 3.0,
+  "archived": 4.242640687119285,
+  "pooled": 4.242640687119285,
+  "conn26": 3.3541019662496847,
+  "mesh": 3.624473483982
+ },
+ {
+  "grid": "coarse in-plane 3.0 x 3.0 x 1.5 mm",
+  "case": "equal spheres shifted 4 mm",
+  "truth": 3.8028081396693194,
+  "archived": 3.3541019662496847,
+  "pooled": 3.3541019662496847,
+  "conn26": 3.3541019662496847,
+  "mesh": 3.5809451484541808
+ },
+ {
+  "grid": "coarse in-plane 3.0 x 3.0 x 1.5 mm",
+  "case": "identical sphere plus 6-mm-radius island",
+  "truth": null,
+  "archived": 12.0,
+  "pooled": 0.0,
+  "conn26": 0.0,
+  "mesh": 12.955741125824467
+ }
+]

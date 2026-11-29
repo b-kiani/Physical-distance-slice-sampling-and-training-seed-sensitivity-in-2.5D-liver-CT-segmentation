@@ -1,0 +1,610 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx,booktabs,array,multirow,caption,xcolor,float}
+\usepackage{pdflscape}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{labelfont=bf,labelsep=period,font=small,justification=raggedright,singlelinecheck=false}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\begin{document}
+
+{\Large\bfseries Supplementary Information\par}
+\vspace{4pt}
+{\large Physical-distance slice sampling and training-seed sensitivity in 2.5D liver CT segmentation\par}
+\vspace{4pt}
+Behnam Kiani Kalejahi and Mohammad Javad Rajabi\par
+\vspace{8pt}
+
+\subsection*{Supplementary Note 1. Scope, stages and archive}
+This document contains the additional analyses cited in the article. Stage 1 values were regenerated from the archived case-level measurements by \texttt{reanalysis.py}, \texttt{coverage\_sim.py} and \texttt{metric\_tests.py}. Stage 2 values were computed by \texttt{analysis\_stage2.py} from the measurement tables of the Stage 2 results bundle (\texttt{Study1\_scirep\_runs\_20261129}), whose 765 files verify against their SHA-256 manifest. Before analysis, the 15 archived Stage 1 fits rescored in the Stage 2 pipeline were compared with the archived measurements: all 1,677 matched rows had identical reference, predicted and true-positive voxel counts and HD95 within $10^{-12}$ mm, and every Stage 2 external score post-dated the hashed confirmatory protocol. Reference numbers in square brackets refer to the reference list of the main article.
+
+\begin{table}[H]
+\caption{Closest prior work and the present design.}
+\centering\small
+\begin{tabular}{@{}L{3.6cm}L{2.6cm}L{4.0cm}L{4.9cm}@{}}
+\toprule
+Study & Task & Through-plane operator & Design focus \\
+\midrule
+Pourtaherian et al. [5] & Needle, 3D ultrasound & Thick-slice planes with mm gaps & Input design, other modality \\
+Wardhana et al. [1] & Liver/tumour CT & 1, 3 or 7 adjacent slices & Slice count; component filtering \\
+Zhao et al. [2] & Liver/tumour CT & Dense and sparse neighbours & Neighbour sparsity \\
+Tian et al. [6] & Liver segments CT & Adaptive adjacent stack & Stack selection, class awareness \\
+Wang et al. [3] & Anisotropic CT/MR & Slice-aware decoder & Decoder architecture \\
+CSA-Net, CSAM, MOSformer [7--9] & MR, CT & Learned cross-slice attention & Fusion architecture \\
+Wu et al. [10] & CT/MR & Learned slice imputation & Interpolation model \\
+This study & Whole-liver CT & Adjacent, nearest or linear at $\pm$3 mm & Operator only; matched draws; six seeds; failure-aware metrics \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\caption{Data used in the experiment.}
+\centering\small
+\begin{tabular}{@{}L{2.8cm}cL{2.2cm}L{8.6cm}@{}}
+\toprule
+Source, role & CTs & Distributed step (mm) & Reference and coverage \\
+\midrule
+LiTS, training & 74 & 0.70--5.00 & Liver and tumour; 17 of 91 excluded (4 frame, 13 unit) \\
+Basel, primary & 89 & 1.50 & 70 positive (65 $\geq$500 mL, 3 of 10--500 mL, 2 $<$1 mL); 19 reference-negative; reader audit pending \\
+AMOS, secondary & 18 & 1.25--5.00 & All positive; all between-plane at 3 mm \\
+CHAOS, secondary & 20 & 1.00--2.00 & All positive; 8 exact-plane, 12 between-plane at 3 mm \\
+WORD, secondary (Stage 2) & 30 & 2.50--3.00 & All positive; 20 at 3.0 mm (inputs identical for all operators), 10 at 2.5 mm \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Supplementary Note 2. Stage 1 analyses}
+Stage 1 used 1,920 updates. Supplementary Tables S3--S9 give its alternative estimands, variance components, coverage simulation, training-by-inference factorial, exploratory strata and largest-component analyses. All Stage 1 analyses other than the primary contrast and the prespecified secondary comparisons are post hoc.
+
+\begin{table}[H]
+\caption{Stage 1: linear $\pm$3-mm minus adjacent sampling under alternative estimands (Basel, 1,920 updates).}
+\centering\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Estimand or interval & Seeds 13/37/71 & Seeds 101/149/211 & All six \\
+\midrule
+Scans in HD95 panel & 70 & 67 & 67 \\
+Mean HD95 change, mm & +2.63 & +16.88 & +9.79 \\
+Crossed bootstrap & $-$15.36, 27.13 & $-$9.39, 47.57 & $-$7.68, 30.02 \\
+Satterthwaite (df) & $-$64.53, 69.80 (1.3) & $-$44.14, 77.90 (2.1) & $-$12.67, 32.26 (4.4) \\
+Seed-only t & $-$39.06, 44.33 & $-$47.08, 80.84 & $-$12.42, 32.01 \\
+Scan-only, conditional & $-$5.82, 11.72 & 4.57, 29.86 & 2.64, 17.35 \\
+Penalised HD95 change, 70 scans, mm & +2.63 ($-$15.36, 27.13) & +21.03 ($-$8.50, 48.03) & +11.83 ($-$6.51, 31.91) \\
+Dice change, pp & $-$0.68 ($-$1.90, 0.42) & $-$0.97 ($-$2.79, 0.49) & $-$0.83 ($-$1.98, 0.07) \\
+Leave-one-seed-out means, mm & $-$7.01 to +8.31 & – & – \\
+\bottomrule
+\end{tabular}
+
+\vspace{3pt}
+\begin{minipage}{0.95\textwidth}\footnotesize Intervals are 95\%. The crossed bootstrap was prespecified for the first column only. Excluded from the 67-scan panels: s0951 (adjacent, seed 211), s1096 (linear, seed 149) and s1428 (linear, seed 211), each an empty prediction.\end{minipage}
+\end{table}
+
+\begin{table}[H]
+\caption{Stage 1 variance components of the linear $\pm$3-mm minus adjacent contrast (Basel).}
+\centering\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Outcome (scans $\times$ seeds) & Scan & Seed & Residual & Reliability \\
+\midrule
+HD95, mm$^2$ (67 $\times$ 6) & $-$314 & 332 & 7,757 & 0 (0--0.29) \\
+\quad parametric 95\% interval & $-$443, 490 & $-$42, 1,050 & 6,588, 8,946 & \\
+HD95 (70 $\times$ 3, original) & $-$1,313 & 162 & 8,357 & 0 (0--0.34) \\
+HD95 (67 $\times$ 3, fresh) & 550 & 559 & 6,981 & 0.19 (0--0.47) \\
+HD95, largest component (70 $\times$ 3) & 1.8 & 13.4 & 348.4 & 0.02 (0--0.34) \\
+Dice, pp$^2$ (70 $\times$ 6) & $-$1.41 & 0.59 & 35.43 & 0 (0--0.30) \\
+\bottomrule
+\end{tabular}
+
+\vspace{3pt}
+\begin{minipage}{0.9\textwidth}\footnotesize Untruncated method-of-moments estimates from mean squares with $n-1$, $s-1$ and $(n-1)(s-1)$ degrees of freedom; for the first row these are 5,870 (66), 30,024 (5) and 7,757 (330). Reliability $=\hat\sigma^2_{\mathrm{scan}}/(\hat\sigma^2_{\mathrm{scan}}+\hat\sigma^2_{\mathrm{res}}/s)$ with negative estimates truncated at zero; intervals from 2,000 parametric-bootstrap replicates.\end{minipage}
+\end{table}
+
+\begin{table}[H]
+\caption{Stage 1 simulation: coverage of nominal 95\% intervals (70 scans).}
+\centering\small
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+Seed SD, mm & Seeds & Crossed bootstrap & Satterthwaite & Seed-only $t$ & Median width, mm$^{*}$ \\
+\midrule
+0 & 3 & 0.990 & 0.984 & 0.957 & 36 / 59 / 45 \\
+0 & 6 & 0.994 & 0.982 & 0.950 & 28 / 24 / 21 \\
+12.7 & 3 & 0.950 & 0.975 & 0.948 & 41 / 81 / 68 \\
+12.7 & 6 & 0.967 & 0.957 & 0.945 & 33 / 34 / 33 \\
+18.2 & 3 & 0.910 & 0.974 & 0.956 & 46 / 97 / 87 \\
+18.2 & 6 & 0.945 & 0.950 & 0.945 & 37 / 42 / 41 \\
+18.2 & 10 & 0.975 & 0.962 & 0.959 & 31 / 30 / 30 \\
+30.0 & 3 & 0.858 & 0.969 & 0.952 & 58 / 135 / 128 \\
+30.0 & 6 & 0.912 & 0.945 & 0.943 & 50 / 64 / 64 \\
+30.0 & 10 & 0.935 & 0.943 & 0.942 & 41 / 44 / 44 \\
+\bottomrule
+\end{tabular}
+
+\vspace{3pt}
+\begin{minipage}{0.9\textwidth}\footnotesize 1,000 simulated studies per row; residuals resampled from the observed HD95 contrast. $^{*}$Crossed / Satterthwaite / seed-only.\end{minipage}
+\end{table}
+
+\begin{table}[H]
+\caption{Stage 1 training-by-inference factorial, original seeds (Dice \% / mean HD95, mm / median HD95, mm).}
+\centering\small
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Cohort (scans) & Training & Adjacent inputs & $\pm$3-mm inputs \\
+\midrule
+\multirow{2}{*}{Basel (70)} & Adjacent & 77.30 / 137.95 / 103.8 & 77.27 / 138.51 / 108.9 \\
+ & Linear $\pm$3 mm & 76.25 / 134.40 / 106.4 & 76.61 / 140.58 / 115.9 \\
+\multirow{2}{*}{AMOS (18)} & Adjacent & 83.21 / 163.88 / 146.6 & 83.25 / 164.57 / 160.8 \\
+ & Linear $\pm$3 mm & 83.07 / 159.50 / 115.9 & 83.01 / 159.70 / 116.2 \\
+\multirow{2}{*}{CHAOS (20)} & Adjacent & 87.45 / 43.49 / 23.6 & 87.32 / 43.98 / 23.9 \\
+ & Linear $\pm$3 mm & 88.16 / 41.47 / 22.2 & 88.43 / 42.90 / 22.3 \\
+\bottomrule
+\end{tabular}
+
+\vspace{3pt}
+\begin{minipage}{0.9\textwidth}\footnotesize Three predictions per scan and cell; no empty prediction occurred. Nonempty predictions without overlap on Basel: 7, 7, 6 and 6 of 210 (row-wise order).\end{minipage}
+\end{table}
+
+\begin{table}[H]
+\caption{Stage 1 exploratory strata and endpoints, linear $\pm$3 mm minus adjacent (original seeds unless stated).}
+\centering\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Subset or endpoint & Scans & HD95, mm (95\% interval) & Dice, pp (95\% interval) \\
+\midrule
+CHAOS, exact-plane (1.0, 1.5 mm) & 8 & +1.27 ($-$2.12, 5.69) & +0.37 ($-$0.46, 1.21) \\
+CHAOS, between-plane (1.6, 2.0 mm) & 12 & $-$1.83 ($-$11.89, 5.22) & +1.40 ($-$0.45, 5.40) \\
+\quad input switch (adjacent-trained), exact-plane & 8 & +0.45 ($-$0.35, 1.52) & $-$0.11 ($-$0.29, 0.08) \\
+\quad input switch (adjacent-trained), between-plane & 12 & +0.52 ($-$0.40, 1.87) & $-$0.13 ($-$0.37, 0.07) \\
+Basel, original v1 test members & 55 & +2.13 ($-$19.00, 30.82) & $-$0.45 ($-$2.03, 0.86) \\
+Basel, added in v2 & 15 & +4.49 ($-$12.70, 25.66) & $-$1.56 ($-$5.06, 0.55) \\
+Detected by both arms, all seeds & 66 & +2.24 ($-$16.99, 28.91) & -- \\
+Detected by both arms, six seeds & 64 & +8.07 ($-$9.30, 29.45) & -- \\
+Absolute volume error, mL & 70 & +4.41 ($-$20.78, 28.79) & -- \\
+Volume error, \% of reference, $\geq$500 mL & 65 & +0.31 ($-$1.74, 2.34) & -- \\
+\quad same, six seeds & 65 & +0.49 ($-$0.85, 1.91) & -- \\
+\bottomrule
+\end{tabular}
+
+\vspace{3pt}
+\begin{minipage}{0.9\textwidth}\footnotesize AMOS: all 18 scans are between-plane at 3 mm (14 at 5 mm, 3 at 2 mm, 1 at 1.25 mm). With fixed linear-trained weights on AMOS, interpolated minus nearest test inputs changed HD95 by $-$0.05 mm ($-$1.10, 1.16). Two-part view, original seeds: no-overlap failures on 4 scans (adjacent) and 2 scans (linear); fresh seeds 2 and 4 scans.\end{minipage}
+\end{table}
+
+\begin{table}[H]
+\caption{Stage 1 largest-component retention, original seeds (210 predictions per operator).}
+\centering\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & Adjacent & Linear $\pm$3 mm \\
+\midrule
+Components, median (IQR); maximum & 25 (14--43); 205 & 32.5 (19--53); 239 \\
+Predictions with $>$1 component & 208 & 210 \\
+Removed volume, mL, median (IQR) & 58.5 (11.5--145.4) & 55.3 (10.8--128.5) \\
+Any true-positive voxel removed & 121 & 136 \\
+$\geq$10\% of true positives removed & 10 & 11 \\
+All reference overlap removed & 3 & 4 \\
+HD95 increased / Dice decreased & 27 / 25 & 31 / 25 \\
+HD95 mean, before $\rightarrow$ after, mm & 137.95 $\rightarrow$ 34.13 & 140.58 $\rightarrow$ 34.78 \\
+HD95 median, before $\rightarrow$ after, mm & 103.8 $\rightarrow$ 14.3 & 115.9 $\rightarrow$ 14.7 \\
+Paired Dice change, pp (95\% interval) & +2.20 (0.89, 3.50) & +2.32 (1.37, 3.36) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\caption{Stage 1 predictions in which largest-component retention removed all reference overlap.}
+\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Scan & Model & Seed & Components & Dice before, \% & Removed mL & Reference mL$^{*}$ & HD95 before / after, mm \\
+\midrule
+s0684 & Linear & 13 & 13 & 5.96 & 33.0 & 82.4 & 124.5 / 112.1 \\
+s0684 & Adjacent & 37 & 15 & 19.69 & 33.3 & 82.4 & 113.0 / 113.7 \\
+s0684 & Linear & 37 & 15 & 20.01 & 34.8 & 82.4 & 137.2 / 112.3 \\
+s0684 & Adjacent & 71 & 8 & 9.80 & 15.3 & 82.4 & 113.9 / 114.3 \\
+s0684 & Linear & 71 & 15 & 2.50 & 9.3 & 82.4 & 133.0 / 112.8 \\
+s0907 & Adjacent & 13 & 25 & 0.27 & 5.6 & 0.46 & 400.8 / 397.3 \\
+s1428 & Linear & 13 & 3 & 0.05 & 0.4 & 1457.9 & 163.8 / 277.9 \\
+\bottomrule
+\end{tabular}
+
+\vspace{3pt}
+\begin{minipage}{0.95\textwidth}\footnotesize $^{*}$Reference volume on the scoring grid. s0684 contains a partial liver at the first axial plane; s0907 a sub-millilitre reference; s1428 a near-complete miss before filtering. Typology: partial coverage (5), tiny reference (1), detection failure (1).\end{minipage}
+\end{table}
+
+\subsection*{Supplementary Note 3. Stage 2 budget, absolute performance and seed variability}
+The budget was selected on internal-tuning data only (Supplementary Table S10). Supplementary Table S11 lists absolute performance for every local model on both scoring grids, and Supplementary Table S12 the variance components and the estimate as seeds are added.
+
+\begin{table}[H]
+\caption{Stage 2 training-budget selection on internal-tuning data.}
+\centering\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Updates & Dice, adjacent & Dice, linear & Dice, pooled & HD95, adjacent (mm) & HD95, linear (mm) \\
+\midrule
+1,920 & 89.04 & 89.09 & 89.07 & 147.7 & 145.6 \\
+3,840 & 92.01 & 92.43 & 92.22 & 95.8 & 91.1 \\
+5,760 & 92.66 & 93.21 & 92.93 & 101.0 & 82.7 \\
+7,680 & 93.19 & 93.56 & 93.37 & 86.9 & 78.2 \\
+\bottomrule
+\end{tabular}
+
+\vspace{3pt}
+\begin{minipage}{0.95\textwidth}\footnotesize Seventeen unit-verified LiTS internal-tuning CTs, seeds 13, 37 and 71; each budget is a complete cosine schedule. Prespecified rule: the smallest budget whose pooled mean Dice is within 0.2 percentage points of the best budget; selected B = 7,680. Within the 7,680-update schedules, checkpoint Dice was 93.34\% at 6,400 updates and 93.37\% at 7,680 updates. No external data entered this selection.\end{minipage}
+\end{table}
+
+\begin{landscape}
+\begin{table}[H]
+\caption{Absolute performance of every local model on Basel (common grid, then release grid).}
+\centering\tiny\renewcommand{\arraystretch}{1.05}\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcccccccccc@{}}
+\toprule
+Model & Dice (median) & HD95 mean & HD95 median & NSD2 & Empty/no overlap & Negatives with liver & Vol. err. $\geq$500 mL, \% & LCC HD95 median & LCC total loss & Components \\
+\midrule
+Adjacent, 1,920 updates (seeds 13/37/71) & 77.30 (85.70) & 138.0 & 103.8 & 45.0 & 0/7 & 57/57 & 11.4 & 14.3 & 3 & 25.0 \\
+Linear $\pm$3 mm, 1,920 updates (seeds 13/37/71) & 76.61 (85.80) & 140.6 & 115.9 & 44.4 & 0/6 & 57/57 & 12.0 & 14.7 & 4 & 32.5 \\
+Nearest $\pm$3 mm, 1,920 updates (seeds 13/37/71) & 76.34 (85.15) & 143.8 & 117.6 & 44.1 & 0/7 & 57/57 & 13.0 & 14.6 & 2 & 29.0 \\
+Adjacent, 7,680 updates (20 seeds) & 82.02 (90.57) & 103.0 & 69.4 & 57.1 & 6/51 & 376/380 & 6.4 & 10.0 & 6 & 22.0 \\
+Linear $\pm$3 mm, 7,680 updates (20 seeds) & 82.17 (91.13) & 101.1 & 67.3 & 57.9 & 7/48 & 371/380 & 6.0 & 9.9 & 10 & 25.0 \\
+Adjacent, 7,680 updates (6 seeds) & 82.21 (90.17) & 112.4 & 78.3 & 56.8 & 2/15 & 113/114 & 6.4 & 10.0 & 2 & 21.0 \\
+Linear $\pm$3 mm, 7,680 updates (6 seeds) & 82.36 (91.15) & 104.3 & 67.3 & 58.2 & 2/15 & 112/114 & 5.8 & 10.5 & 3 & 24.0 \\
+Centre plane only & 81.82 (90.68) & 103.2 & 68.8 & 55.9 & 1/17 & 114/114 & 6.2 & 10.7 & 0 & 25.0 \\
+Equal-weight fusion, adjacent & 81.98 (90.48) & 106.0 & 69.0 & 56.7 & 3/16 & 112/114 & 6.6 & 10.8 & 0 & 20.5 \\
+Equal-weight fusion, linear & 82.50 (91.22) & 97.5 & 49.5 & 58.3 & 1/14 & 114/114 & 5.7 & 10.5 & 3 & 24.0 \\
+Concatenation 2.5D, adjacent & 82.92 (91.51) & 97.1 & 62.5 & 59.6 & 3/14 & 109/114 & 5.3 & 9.2 & 3 & 19.0 \\
+Concatenation 2.5D, linear & 82.57 (92.12) & 85.4 & 44.5 & 60.2 & 5/9 & 109/114 & 5.2 & 8.3 & 5 & 20.0 \\
+DynUNet 2D, adjacent & 81.22 (89.70) & 121.9 & 107.6 & 55.8 & 0/14 & 113/114 & 8.7 & 11.7 & 3 & 28.0 \\
+DynUNet 2D, linear & 82.48 (91.31) & 119.8 & 102.1 & 58.3 & 0/13 & 114/114 & 7.3 & 10.1 & 5 & 25.0 \\
+Gated, 256, adjacent & 78.09 (88.66) & 104.1 & 74.9 & 54.7 & 2/15 & 112/114 & 7.9 & 13.1 & 4 & 77.0 \\
+Gated, 256, linear & 78.72 (89.38) & 118.9 & 89.9 & 55.1 & 3/14 & 111/114 & 8.5 & 14.6 & 4 & 72.0 \\
+Concatenation, 256, adjacent & 78.78 (89.53) & 102.6 & 70.3 & 57.3 & 7/14 & 113/114 & 8.4 & 13.1 & 2 & 68.0 \\
+Concatenation, 256, linear & 78.22 (90.19) & 111.3 & 69.6 & 57.6 & 4/12 & 112/114 & 6.6 & 13.8 & 7 & 67.5 \\
+Adjacent with fixed 0.4 centre mixing & 82.57 (90.65) & 110.0 & 73.4 & 57.4 & 3/15 & 114/114 & 5.9 & 9.9 & 1 & 22.0 \\
+Adjacent with spacing-matched centre mixing & 82.55 (90.39) & 108.5 & 77.9 & 57.3 & 2/15 & 112/114 & 6.1 & 9.9 & 2 & 23.0 \\
+Augmented, adjacent & 82.46 (90.94) & 107.3 & 69.2 & 58.0 & 3/15 & 111/114 & 5.9 & 10.0 & 1 & 22.0 \\
+Augmented, linear & 82.93 (90.99) & 112.2 & 71.5 & 58.5 & 0/14 & 112/114 & 5.7 & 10.0 & 4 & 24.0 \\
+\midrule\multicolumn{11}{@{}l}{\textit{Release grid}} \\
+Adjacent, 1,920 updates (seeds 13/37/71) & 77.31 (85.67) & 144.1 & 112.0 & 44.3 & 0/8 & 57/57 & 11.8 & 15.0 & 2 & 20.5 \\
+Linear $\pm$3 mm, 1,920 updates (seeds 13/37/71) & 76.68 (86.04) & 149.7 & 118.3 & 43.9 & 0/6 & 57/57 & 12.0 & 15.1 & 4 & 27.0 \\
+Nearest $\pm$3 mm, 1,920 updates (seeds 13/37/71) & 76.38 (85.24) & 151.8 & 118.0 & 43.4 & 0/7 & 57/57 & 13.2 & 15.0 & 2 & 23.0 \\
+Adjacent, 7,680 updates (20 seeds) & 81.98 (90.45) & 110.9 & 83.7 & 57.1 & 6/51 & 376/380 & 6.5 & 10.6 & 6 & 17.0 \\
+Linear $\pm$3 mm, 7,680 updates (20 seeds) & 82.13 (91.03) & 111.5 & 78.8 & 57.9 & 7/48 & 371/380 & 6.0 & 10.6 & 10 & 20.0 \\
+Adjacent, 7,680 updates (6 seeds) & 82.18 (90.07) & 120.4 & 91.0 & 56.8 & 2/15 & 113/114 & 6.4 & 11.0 & 2 & 17.0 \\
+Linear $\pm$3 mm, 7,680 updates (6 seeds) & 82.30 (90.97) & 111.5 & 71.7 & 58.1 & 2/15 & 112/114 & 5.9 & 11.0 & 3 & 19.0 \\
+Centre plane only & 81.76 (90.65) & 109.1 & 86.2 & 55.8 & 2/16 & 114/114 & 6.3 & 12.1 & 0 & 20.0 \\
+Equal-weight fusion, adjacent & 81.95 (90.41) & 116.3 & 85.4 & 56.7 & 3/16 & 111/114 & 6.4 & 11.7 & 0 & 16.0 \\
+Equal-weight fusion, linear & 82.43 (91.14) & 106.9 & 66.2 & 58.1 & 1/15 & 114/114 & 5.7 & 11.7 & 2 & 19.0 \\
+Concatenation 2.5D, adjacent & 82.87 (91.38) & 105.1 & 69.7 & 59.8 & 3/14 & 109/114 & 5.4 & 10.5 & 3 & 15.0 \\
+Concatenation 2.5D, linear & 82.49 (92.04) & 96.7 & 59.9 & 60.2 & 5/9 & 107/114 & 5.1 & 9.0 & 5 & 16.0 \\
+DynUNet 2D, adjacent & 81.14 (89.26) & 130.4 & 114.5 & 55.5 & 0/14 & 113/114 & 8.6 & 12.5 & 3 & 25.0 \\
+DynUNet 2D, linear & 82.34 (91.11) & 126.0 & 112.1 & 57.8 & 0/13 & 114/114 & 7.1 & 10.6 & 5 & 22.0 \\
+Gated, 256, adjacent & 78.26 (88.92) & 103.2 & 74.2 & 54.0 & 4/14 & 108/114 & 8.1 & 13.2 & 4 & 48.5 \\
+Gated, 256, linear & 78.89 (89.60) & 117.4 & 85.9 & 54.5 & 3/14 & 111/114 & 8.5 & 14.8 & 4 & 49.0 \\
+Concatenation, 256, adjacent & 78.98 (89.78) & 102.0 & 70.3 & 56.8 & 7/14 & 111/114 & 8.5 & 12.9 & 2 & 43.0 \\
+Concatenation, 256, linear & 78.40 (90.35) & 110.7 & 69.9 & 57.1 & 4/12 & 111/114 & 6.5 & 13.6 & 7 & 44.5 \\
+Adjacent with fixed 0.4 centre mixing & 82.50 (90.50) & 115.5 & 82.7 & 57.2 & 3/15 & 114/114 & 5.7 & 10.7 & 1 & 18.0 \\
+Adjacent with spacing-matched centre mixing & 82.51 (90.35) & 119.1 & 97.8 & 57.3 & 2/15 & 112/114 & 6.1 & 10.6 & 2 & 18.0 \\
+Augmented, adjacent & 82.43 (90.80) & 113.0 & 80.2 & 57.9 & 3/15 & 110/114 & 5.9 & 10.6 & 1 & 17.0 \\
+Augmented, linear & 82.89 (90.92) & 121.8 & 90.4 & 58.5 & 0/14 & 112/114 & 5.7 & 10.6 & 4 & 19.0 \\
+\bottomrule
+\end{tabular}
+
+\vspace{3pt}
+\begin{minipage}{0.95\textwidth}\footnotesize Dice and NSD in \%, distances in mm. Stage 2 controls use the first six prespecified seeds at 7,680 updates; Stage 1 rows use 1,920 updates. LCC, largest six-connected component; total loss, predictions whose overlap was entirely removed by LCC retention. Release-grid scores upsample foreground probabilities bilinearly in-plane before the argmax.\end{minipage}
+\end{table}
+\end{landscape}
+
+\begin{table}[H]
+\caption{Stage 2 seed variability (Basel, 20 seeds).}
+\par\smallskip\textit{(a) Variance components and split-half agreement}\par\smallskip
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Outcome & Scan & Seed & Residual & Reliability \\
+\midrule
+HD95, 20 seeds, B=7680 & 876.5 (462.2, 1,324.4) & 213.6 (41.3, 470.7) & 7,991.6 (7,403.3, 8,638.1) & 0.69 (0.54–0.77) \\
+Dice, 20 seeds, B=7680 & 2.6 (1.3, 4.0) & 0.3 ($-$0.1, 0.8) & 29.3 (27.2, 31.6) & 0.64 (0.48–0.73) \\
+HD95 largest component, 20 seeds & 9.9 (5.2, 14.9) & 0.4 ($-$0.5, 1.9) & 88.4 (81.9, 95.5) & 0.69 (0.54–0.77) \\
+\bottomrule
+\end{tabular}
+
+\vspace{3pt}
+\begin{minipage}{0.95\textwidth}\footnotesize Untruncated method-of-moments estimates (mm$^2$ for HD95, pp$^2$ for Dice) with parametric-bootstrap 95\% intervals. Split-half rank agreement of scan-level contrasts (seeds 1–10 versus 11–20): HD95 $\rho$ = 0.63 (0.41 to 0.79; 67 scans), Dice $\rho$ = 0.65 (0.42 to 0.83).\end{minipage}
+
+\par\smallskip\textit{(b) Estimates using the first k prespecified seeds}\par\smallskip
+\centering\small
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+Seeds (k) & Scans & Mean, mm & Crossed bootstrap & Satterthwaite & Seed-level t \\
+\midrule
+3 & 68 & $-$8.93 & $-$41.32, 22.31 & $-$64.76, 46.89 & $-$72.14, 54.27 \\
+6 & 68 & $-$9.24 & $-$30.59, 11.01 & $-$28.89, 10.40 & $-$28.47, 9.98 \\
+10 & 68 & $-$7.07 & $-$22.21, 7.26 & $-$19.45, 5.30 & $-$17.13, 2.98 \\
+15 & 67 & $-$7.76 & $-$21.35, 4.34 & $-$18.97, 3.46 & $-$15.53, 0.01 \\
+20 & 67 & $-$2.81 & $-$15.68, 9.36 & $-$13.80, 8.17 & $-$11.35, 5.73 \\
+\bottomrule
+\end{tabular}
+
+\vspace{3pt}
+\begin{minipage}{0.95\textwidth}\footnotesize Seeds in prespecified order 13, 37, 71, 101, 149, 211, 307, 401, 503, 601, 701, 809, 907, 1009, 1103, 1201, 1301, 1409, 1511, 1601. Intervals are 95\%.\end{minipage}
+
+\end{table}
+
+\subsection*{Supplementary Note 4. Controls, secondary cohorts and subgroups}
+Controls were trained at the first six prespecified seeds with the Stage 2 budget (Supplementary Table S13). Supplementary Table S14 gives the secondary-cohort results; the spacing strata and the false-positive mechanism were defined after the Stage 2 results were seen. Supplementary Table S15 and Supplementary Fig. S1 report the post hoc AI image review, and subgroups (Supplementary Table S16) are exploratory.
+
+\begin{table}[H]
+\caption{Controls and design effects on Basel (paired differences, 95\% crossed bootstrap intervals).}
+\centering\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Comparison & HD95, mm & Dice, pp & HD95 scans \\
+\midrule
+Centre plane only minus adjacent & $-$10.05 ($-$26.01, 6.23) & $-$0.39 ($-$1.14, 0.32) & 67 \\
+Equal-weight minus learned gate (adjacent) & $-$7.01 ($-$21.72, 7.97) & $-$0.22 ($-$1.01, 0.42) & 67 \\
+Concatenation minus gated (adjacent) & $-$15.70 ($-$35.95, 2.43) & +0.71 ($-$0.68, 2.11) & 67 \\
+DynUNet minus gated (adjacent) & +10.50 ($-$19.65, 38.73) & $-$0.99 ($-$3.09, 1.05) & 68 \\
+Fixed centre mixing minus adjacent & $-$3.12 ($-$15.79, 9.67) & +0.36 ($-$0.23, 1.00) & 67 \\
+Spacing-matched centre mixing minus adjacent & $-$5.03 ($-$20.93, 7.98) & +0.34 ($-$0.72, 1.51) & 67 \\
+Augmented minus non-augmented (adjacent) & $-$4.62 ($-$16.19, 5.78) & +0.26 ($-$0.53, 1.02) & 67 \\
+Fixed centre mixing minus linear & +6.31 ($-$16.59, 28.84) & +0.20 ($-$0.59, 1.42) & 68 \\
+Spacing-matched centre mixing minus linear & +4.53 ($-$16.95, 26.63) & +0.19 ($-$0.90, 1.57) & 68 \\
+Equal-weight minus learned gate (linear) & $-$6.92 ($-$21.64, 7.24) & +0.14 ($-$0.97, 1.29) & 68 \\
+7,680 minus 1,920 updates (index) & $-$20.19 ($-$45.78, 5.68) & +4.89 (2.85, 7.41) & 67 \\
+7,680 minus 1,920 updates (linear) & $-$37.93 ($-$57.84, $-$17.29) & +5.88 (3.47, 8.81) & 68 \\
+256 minus 128 (index) & $-$9.31 ($-$26.51, 6.40) & $-$4.12 ($-$7.61, $-$1.39) & 68 \\
+256 minus 128 (linear) & +14.61 ($-$8.95, 36.50) & $-$3.65 ($-$6.11, $-$1.58) & 69 \\
+Gate fixed at 1/3 minus learned (index, 1,920) & $-$0.85 (max |change| 226.13) & +0.005 (max 1.38) & 70 \\
+Gate fixed at 1/3 minus learned (linear, 1,920) & $-$0.79 (max |change| 215.81) & +0.004 (max 0.14) & 70 \\
+Gate fixed at 1/3 minus learned (nearest, 1,920) & $-$0.09 (max |change| 15.99) & +0.004 (max 0.23) & 70 \\
+\bottomrule
+\end{tabular}
+
+\vspace{3pt}
+\begin{minipage}{0.95\textwidth}\footnotesize Architecture, mixing and augmentation controls: first six prespecified seeds at 7,680 updates, compared with the matched gated model. Budget effect: same six seeds, 7,680 minus 1,920 updates. Resolution effect: 256 minus 128 grid at 7,680 updates (budget selected at 128). Fixed-gate rows: inference-only rescoring of the archived 1,920-update models with all gate weights set to 1/3.\end{minipage}
+\end{table}
+
+\begin{table}[H]
+\caption{Secondary cohorts at 7,680 updates.}
+\par\smallskip\textit{(a) Absolute performance}\par\smallskip
+\centering\scriptsize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Cohort, model & Predictions & Dice (median) & HD95 mean & HD95 median & No overlap & Vol. err. $\geq$500 mL, \% \\
+\midrule
+AMOS, adjacent & 360 & 86.20 (87.51) & 93.1 & 33.7 & 0 & 9.6 \\
+AMOS, linear & 360 & 87.01 (88.45) & 72.5 & 25.3 & 0 & 10.0 \\
+CHAOS, adjacent & 400 & 93.14 (94.17) & 28.4 & 11.4 & 0 & 4.9 \\
+CHAOS, linear & 400 & 93.54 (94.79) & 26.6 & 10.0 & 0 & 4.5 \\
+WORD, adjacent & 600 & 86.09 (88.11) & 36.3 & 16.7 & 0 & 14.7 \\
+WORD, adjacent (release) & 600 & 85.89 (87.85) & 39.3 & 18.1 & 0 & 14.9 \\
+WORD, linear & 600 & 86.12 (88.30) & 24.4 & 15.1 & 0 & 15.8 \\
+WORD, linear (release) & 600 & 85.94 (88.11) & 26.4 & 16.7 & 0 & 16.1 \\
+WORD, concat., adjacent & 180 & 87.12 (89.23) & 40.8 & 15.0 & 0 & 12.6 \\
+WORD, concat., adjacent (release) & 180 & 86.82 (88.65) & 45.7 & 16.9 & 0 & 12.9 \\
+WORD, concat., linear & 180 & 86.99 (88.94) & 24.6 & 14.6 & 0 & 13.7 \\
+WORD, concat., linear (release) & 180 & 86.76 (88.64) & 27.4 & 15.3 & 0 & 14.0 \\
+WORD, DynUNet, adjacent & 180 & 87.99 (89.25) & 100.9 & 30.8 & 0 & 7.3 \\
+WORD, DynUNet, adjacent (release) & 180 & 87.79 (89.03) & 115.2 & 50.1 & 0 & 7.1 \\
+WORD, DynUNet, linear & 180 & 88.32 (89.83) & 72.7 & 18.2 & 0 & 7.7 \\
+WORD, DynUNet, linear (release) & 180 & 88.14 (89.76) & 77.8 & 20.7 & 0 & 8.1 \\
+WORD, centre only & 180 & 85.94 (88.15) & 65.8 & 17.7 & 0 & 14.5 \\
+WORD, centre only (release) & 180 & 85.74 (88.25) & 71.3 & 19.0 & 0 & 14.8 \\
+\bottomrule
+\end{tabular}
+
+\vspace{3pt}
+\begin{minipage}{0.95\textwidth}\footnotesize Main pair: 20 seeds; controls: six seeds. No empty predictions occurred in these cohorts.\end{minipage}
+
+\par\smallskip\textit{(b) Linear $\pm$3 mm minus adjacent contrasts and post hoc spacing strata}\par\smallskip
+\centering\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Cohort or stratum & Scans $\times$ seeds & HD95, mm & Dice, pp \\
+\midrule
+AMOS, 7,680 updates, 20 seeds & 18 $\times$ 20 & $-$20.63 ($-$40.24, $-$5.85) & +0.81 ($-$0.24, 1.85) \\
+CHAOS, 7,680 updates, 20 seeds & 20 $\times$ 20 & $-$1.81 ($-$5.46, 0.77) & +0.40 ($-$0.11, 0.75) \\
+WORD, 7,680 updates, 20 seeds & 30 $\times$ 20 & $-$11.93 ($-$26.30, $-$1.16) & +0.03 ($-$0.93, 0.95) \\
+WORD, release grid, 20 seeds & 30 $\times$ 20 & $-$12.98 ($-$27.70, $-$1.90) & +0.05 ($-$0.89, 0.97) \\
+WORD, concatenation 2.5D & 30 $\times$ 6 & $-$16.12 ($-$49.84, 5.06) & $-$0.13 ($-$2.10, 1.67) \\
+WORD, DynUNet 2D & 30 $\times$ 6 & $-$28.18 ($-$107.13, 48.49) & +0.33 ($-$0.40, 1.13) \\
+\midrule\multicolumn{4}{@{}l}{\textit{Post hoc: spacing strata (AMOS, CHAOS and WORD pooled unless named; 20 seeds)}} \\
+All 68 secondary-cohort scans & 68 $\times$ 20 & $-$11.26 ($-$18.95, $-$4.75) & +0.34 ($-$0.20, 0.88) \\
+Exact-plane scans (identical inputs) & 28 $\times$ 20 & $-$9.96 ($-$23.56, $-$0.96) & +0.06 ($-$0.72, 0.78) \\
+Between-plane scans & 40 $\times$ 20 & $-$12.17 ($-$22.51, $-$3.78) & +0.54 ($-$0.09, 1.14) \\
+WORD, 3.0 mm (identical inputs) & 20 $\times$ 20 & $-$14.01 ($-$31.37, $-$1.63) & $-$0.09 ($-$1.09, 0.90) \\
+WORD, 2.5 mm & 10 $\times$ 20 & $-$7.78 ($-$25.18, 8.03) & +0.27 ($-$0.92, 1.45) \\
+AMOS, 5.0 mm & 14 $\times$ 20 & $-$20.81 ($-$43.97, $-$3.93) & +0.77 ($-$0.55, 2.09) \\
+\bottomrule
+\end{tabular}
+
+\vspace{3pt}
+\begin{minipage}{0.95\textwidth}\footnotesize Exact-plane: the 3-mm offset is an integer number of distributed planes (WORD 3.0 mm, CHAOS 1.0 and 1.5 mm), so nearest and linear inputs equal planes at $\pm$3 mm and, at 3.0 mm, equal the adjacent planes; any difference then comes from the fitted weights.\end{minipage}
+
+\par\smallskip\textit{(c) Post hoc mechanism}\par\smallskip
+\centering\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Cohort & False-positive volume, mL & Components & HD95 after LCC, mm \\
+\midrule
+Basel & $-$14.42 ($-$26.65, $-$3.80) & +4.05 (1.99, 6.42) & $-$0.29 ($-$1.45, 0.89) \\
+AMOS & $-$33.20 ($-$54.36, $-$17.55) & $-$1.18 ($-$2.96, 0.35) & +0.02 ($-$2.05, 2.15) \\
+CHAOS & $-$2.36 ($-$7.19, 1.58) & $-$0.80 ($-$2.17, 0.61) & $-$0.79 ($-$2.43, 0.44) \\
+WORD & $-$6.91 ($-$12.22, $-$2.77) & $-$0.96 ($-$1.87, $-$0.11) & $-$0.24 ($-$2.62, 2.16) \\
+\bottomrule
+\end{tabular}
+
+\vspace{3pt}
+\begin{minipage}{0.95\textwidth}\footnotesize False-positive volume = (predicted $-$ true-positive voxels) $\times$ voxel volume on the common grid.\end{minipage}
+
+\end{table}
+
+\begin{table}[H]
+\caption{Exploratory, non-blinded AI image review of the Basel series (post hoc).}
+\par\smallskip\textit{(a) Review counts}\par\smallskip
+\centering\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+Item & Counts (series) \\
+\midrule
+Liver coverage & \parbox[t]{11cm}{full 47; partial 18; uncertain 5; absent 19 (head or neck 15, pelvis or lower limb 4)} \\
+Released reference mask & \parbox[t]{11cm}{consistent with visible liver 57; possible excess label 4; indeterminate 9; not applicable (empty) 19} \\
+Visual contrast phase & \parbox[t]{11cm}{venous-appearing 18; arterial-appearing 12; indeterminate 59} \\
+\bottomrule
+\end{tabular}
+
+\par\smallskip\textit{(b) Confirmatory contrast (linear $\pm$3 mm minus adjacent, 20 seeds) by review stratum; 95\% crossed bootstrap intervals}\par\smallskip
+\centering\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Review stratum & Scans (HD95 scans) & HD95, mm & Dice, pp \\
+\midrule
+Full liver coverage & 47 (46) & $-$7.95 ($-$23.13, 5.90) & +0.47 (0.00, 0.92) \\
+Partial or uncertain coverage & 23 (21) & +8.43 ($-$8.48, 29.42) & $-$0.50 ($-$2.46, 0.90) \\
+Excluding 4 masks with possible excess labels & 66 (63) & $-$3.77 ($-$16.79, 8.41) & +0.19 ($-$0.59, 0.77) \\
+Masks consistent with the visible liver only & 57 (56) & $-$4.99 ($-$18.82, 8.09) & +0.37 ($-$0.11, 0.79) \\
+Arterial-appearing & 12 (12) & +9.01 ($-$8.40, 35.10) & $-$0.20 ($-$1.69, 0.86) \\
+Venous-appearing & 18 (18) & +3.17 ($-$13.38, 20.62) & +0.41 ($-$0.04, 0.86) \\
+Phase indeterminate & 40 (37) & $-$9.56 ($-$28.55, 7.25) & +0.14 ($-$1.04, 1.01) \\
+\bottomrule
+\end{tabular}
+
+\par\smallskip\textit{(c) Absolute performance of the Stage 2 main pair (adjacent and linear, 20 seeds each) by review group}\par\smallskip
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Group & Scans & Predictions & Dice (median) & HD95 median & LCC HD95 median & Empty/no overlap \\
+\midrule
+Full coverage & 47 & 1880 & 86.91 (91.74) & 86.9 & 8.5 & 8/0 \\
+Partial or uncertain coverage & 23 & 920 & 72.26 (86.95) & 33.0 & 17.7 & 5/99 \\
+Possible excess label & 4 & 160 & 78.83 (76.49) & 130.9 & 37.6 & 0/0 \\
+Consistent with visible liver & 57 & 2280 & 86.70 (91.95) & 51.4 & 8.5 & 8/24 \\
+\bottomrule
+\end{tabular}
+
+\par\smallskip\textit{(d) Stage 2 main-pair predictions on the 19 liver-absent scans}\par\smallskip
+\centering\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Field of view & Scans & Predictions with liver & Mean volume, mL & Median volume, mL \\
+\midrule
+Head or neck & 15 & 597/600 & 159.04 & 22.21 \\
+Pelvis or lower limb & 4 & 150/160 & 18.55 & 3.47 \\
+\bottomrule
+\end{tabular}
+
+\vspace{3pt}
+\begin{minipage}{0.95\textwidth}\footnotesize The review was performed by OpenAI Codex after the Stage 2 analysis, in two passes (CT only at window 350 HU, level 30 HU; then released reference contours), without displaying model predictions. The reviewer had seen case-level mask counts and some study results; the review is neither blinded nor prespecified and does not replace the pending blinded radiologist audit. Dice and NSD in \%, distances in mm; no overlap counts nonempty predictions with zero true-positive voxels. Groups in (c) overlap: the four possible-excess masks are full-coverage scans.\end{minipage}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{FigS1_image_review.png}
+\caption{Examples from the exploratory AI image review (Basel). Panels 1--4: released references with small labels remote from the liver (axial plane given in brackets). Panels 5--7: limited liver coverage or tiny references that could not be confirmed as liver. Each panel shows the axial CT, the CT with the released reference contour (turquoise), a magnified CT, the magnified contour and the adjacent plane. CT and masks from TotalSegmentator v2.0.1 (CC BY 4.0).}
+\end{figure}
+
+\begin{table}[H]
+\caption{Exploratory subgroups of the confirmatory contrast (Basel, 20 seeds, linear $\pm$3 mm minus adjacent).}
+\centering\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Subgroup & Scans & HD95, mm & Dice, pp \\
+\midrule
+Sex: f & 30 & $-$9.87 ($-$33.09, 10.35) & +0.60 ($-$0.04, 1.29) \\
+Sex: m & 39 & +2.68 ($-$10.39, 16.21) & $-$0.19 ($-$1.49, 0.68) \\
+Age, years: <50 & 12 & $-$2.20 ($-$17.03, 16.04) & +0.66 ($-$0.75, 2.04) \\
+Age, years: 50-64 & 25 & $-$0.62 ($-$16.93, 16.61) & +0.24 ($-$0.31, 0.75) \\
+Age, years: >=65 & 32 & $-$5.01 ($-$27.69, 15.21) & $-$0.10 ($-$1.44, 0.81) \\
+Manufacturer: ge & 7 & $-$16.65 ($-$39.89, $-$0.98) & +0.21 ($-$0.89, 1.08) \\
+Manufacturer: philips & 6 & +11.18 ($-$32.25, 63.88) & $-$0.04 ($-$0.46, 0.35) \\
+Manufacturer: siemens & 45 & $-$1.01 ($-$19.41, 15.64) & +0.11 ($-$0.91, 0.85) \\
+Institution code: A & 7 & $-$13.10 ($-$35.45, 6.98) & +0.09 ($-$0.96, 1.05) \\
+Institution code: C & 8 & +4.62 ($-$22.06, 28.59) & +0.19 ($-$0.70, 0.91) \\
+Institution code: E & 5 & +13.44 ($-$36.91, 73.93) & $-$0.10 ($-$0.55, 0.37) \\
+Institution code: I & 40 & $-$2.60 ($-$21.54, 13.75) & +0.09 ($-$1.17, 1.01) \\
+Pathology label: no pathology & 11 & +14.39 ($-$3.31, 35.79) & $-$0.26 ($-$1.80, 0.63) \\
+Pathology label: pathology & 59 & $-$6.19 ($-$20.91, 7.54) & +0.23 ($-$0.57, 0.84) \\
+\bottomrule
+\end{tabular}
+
+\vspace{3pt}
+\begin{minipage}{0.95\textwidth}\footnotesize Release metadata (TotalSegmentator v2.0.1 meta.csv). Levels with fewer than five positive scans are not shown. Intervals are nominal 95\% crossed bootstrap intervals without multiplicity adjustment.\end{minipage}
+\end{table}
+
+\subsection*{Supplementary Note 5. Metric, comparator and implementation checks}
+Supplementary Table S17 summarises the MeshMetrics cross-check, the official Swin UNETR reader replay, the learned gate weights and calibration. The archived HD95 (maximum of the two directed 95th percentiles of nearest boundary-voxel-centre distances, boundary = mask minus 6-connected erosion) was also compared with three variants on synthetic spheres with analytic distances (Supplementary Table S18). With a disconnected island, the maximum-of-directed definition returned 11--14 mm, whereas a pooled 95th percentile returned 0 mm because the island formed less than 5\% of the pooled surface; HD95 values are comparable only within one stated definition.
+
+\begin{table}[H]
+\caption{Metric, comparator, gate and calibration checks.}
+\centering\footnotesize
+\begin{tabular}{@{}p{6.2cm}p{9.6cm}@{}}
+\toprule
+Check & Result \\
+\midrule
+MeshMetrics 1.4.1 vs archived HD95 (Stage 1, 801 predictions) & 630 defined pairs; median |difference| 2.26 mm; 95th percentile 97.4 mm; Spearman 0.93; single-component predictions (5) within 1.02 mm; |difference| vs island contribution, Spearman 0.34 \\
+MeshMetrics vs archived NSD & median difference $-$4.00 pp (2 mm) and $-$2.07 pp (3 mm) \\
+Official Swin UNETR reader replay (10 Basel scans, two grids) & max |Dice difference| 0.0026 pp; max |HD95 difference| 0.21 mm \\
+Learned gate weights (Stage 1 models, 1,905 scan–model pairs) & mean centre weight 0.3333; plane-level 5th–95th percentiles within 0.288–0.380 \\
+Calibration error (15 bins, Stage 1, Basel positives) & adjacent 0.0073; linear 0.0073 (mean expected calibration error) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\caption{Synthetic tests of HD95 implementations (mm).}
+\centering\small
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+Grid (mm) & Case & Truth & Archived & Pooled P95 & 26-connectivity & Mesh \\
+\midrule
+1.5 isotropic & Concentric, radius 20 vs 23 & 3.00 & 3.35 & 3.35 & 3.35 & 3.31 \\
+ & Shifted 4 mm & 3.80 & 3.35 & 3.35 & 3.35 & 3.49 \\
+ & + 6-mm island & -- & 13.58 & 0.00 & 12.00 & 12.49 \\
+0.8 $\times$ 0.8 $\times$ 5 & Concentric & 3.00 & 5.00 & 5.00 & 5.00 & 5.00 \\
+ & Shifted 4 mm & 3.80 & 3.58 & 3.58 & 3.30 & 3.78 \\
+ & + 6-mm island & -- & 11.14 & 0.00 & 10.43 & 13.87 \\
+3.0 $\times$ 3.0 $\times$ 1.5 & Concentric & 3.00 & 4.24 & 4.24 & 3.35 & 3.62 \\
+ & Shifted 4 mm & 3.80 & 3.35 & 3.35 & 3.35 & 3.58 \\
+ & + 6-mm island & -- & 12.00 & 0.00 & 0.00 & 12.96 \\
+\bottomrule
+\end{tabular}
+
+\vspace{3pt}
+\begin{minipage}{0.9\textwidth}\footnotesize Truth for the shifted case is the 95th percentile of point-to-sphere distances over 400,000 surface points. ``Mesh'' samples marching-cubes surfaces by area. The coarse grid mimics the 128 $\times$ 128 scoring grid.\end{minipage}
+\end{table}
+
+\subsection*{Supplementary Note 6. Training traces, provenance and exclusions}
+Training loss was still declining at 1,920 updates and had flattened by the end of the 7,680-update schedules (Supplementary Fig. S2). Supplementary Table S19 lists the identifiers needed to audit the Stage 1 models and the software environment of both stages.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{FigS2_training_traces.pdf}
+\caption{Mean training loss per 80 updates (log scale) for the 15 Stage 1 fits (1,920 updates) and the 40 Stage 2 confirmatory fits (7,680 updates).}
+\end{figure}
+
+\begin{table}[H]
+\caption{Stage 1 model provenance (first 16 hexadecimal characters of SHA-256) and software environment.}
+\centering\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Item & Weights & Draw schedule \\
+\midrule
+Adjacent / nearest / linear, seed 13 & 49d4602d1cc15f3c / bbb3b1ad744d3137 / b349d055a7176f42 & effca8e0439c8486 \\
+Adjacent / nearest / linear, seed 37 & fdf30322c14ed025 / 5054b807aaa4a78d / 7dcede6fa8eae2cd & 7eda1391233e4523 \\
+Adjacent / nearest / linear, seed 71 & a485de2a0303ef06 / 26928453ec7f75f9 / 23bf6bd50a5d3175 & 822fdb68ae85661f \\
+Adjacent / linear, seed 101 & 7521edf5d114713b / aa906bbed909c9ad & 4df00650443071ba \\
+Adjacent / linear, seed 149 & db733a64792eb57c / 4f6a997876c35c7f & 55c3afdbd85edd41 \\
+Adjacent / linear, seed 211 & aff064b5f0a10b0f / d756bc94c8942ff4 & c21d1aac7511f17a \\
+\bottomrule
+\end{tabular}
+
+\vspace{3pt}
+\begin{minipage}{0.97\textwidth}\footnotesize TotalSegmentator v2.8.0, nnU-Net dataset 297 (3 mm, ``1559subj''): archive 0baa2c8de2975600, checkpoint 1e38e40356adc270; CPU inference, vendor plans and transforms. Swin UNETR: MONAI BTCV bundle 0.5.8, commit e3e994c2b1438f84, weights 52e7c3114444e41b, liver label 6, 96$^3$ windows, 50\% overlap, RAS orientation, 1.5 $\times$ 1.5 $\times$ 2.0-mm network spacing, intensities [$-$175, 250] HU. Environment: Python 3.12.16, PyTorch 2.11.0 with ROCm 7.14, NumPy, SciPy, NiBabel; AMD Radeon RX 9070; Windows. Stage 2: PyTorch 2.11.0 with ROCm 7.14.1 (isolated native HIP runtime), Python 3.12.16, NumPy 2.3.5, SciPy 1.17.0, NiBabel 5.5.0, MONAI 1.4.0 (DynUNet and comparator), DeepMind surface-distance 0.1, MeshMetrics 1.4.1, SimpleITK 2.5.8; AMD Radeon RX 9070, Windows 11. Weight, initial-state and draw digests of all 148 Stage 2 models are listed in results/models.csv of the Stage 2 bundle. Statistical analysis: Python 3 with NumPy, pandas and SciPy.\end{minipage}
+\end{table}
+
+LiTS training exclusions: discordant image--mask frames 0048, 0049, 0051, 0052; no declared spatial unit 0028, 0032--0038, 0040, 0041, 0045--0047. Three internal-tuning cases also lacked units and were not used for budget selection. Predictions were produced and scored on the model grid using the canonical affine scaled by the resize factor; binary argmax labels, not probabilities, were scored; volumes use the absolute determinant of the scaled affine. WORD fingerprints were compared with all registered LiTS, AMOS, CHAOS and Basel series; cross-provider person-level linkage is unavailable.
+
+\end{document}
