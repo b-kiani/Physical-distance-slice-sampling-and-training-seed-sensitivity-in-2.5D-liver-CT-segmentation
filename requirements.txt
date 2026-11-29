@@ -1,0 +1,9 @@
+# Analysis and figures (tested with Python 3.12-3.13)
+numpy>=2.2
+pandas>=2.2
+scipy>=1.14
+matplotlib>=3.9
+pillow>=10.0
+scikit-image>=0.24   # metric_tests.py (mesh-based HD95 variant)
+# Training and inference (not needed to reproduce the article): PyTorch 2.11, MONAI 1.4.0, NiBabel 5.5,
+# DeepMind surface-distance 0.1, PyMeshMetrics 1.4.1, SimpleITK 2.5.8 - see stage2_bundle/env.txt

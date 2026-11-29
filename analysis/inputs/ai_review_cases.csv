@@ -1,0 +1,90 @@
+case,visible,coverage,phase,mask,ct_note,absent_field
+s0013,yes,full,venous-appearing,consistent,Dome and lower right margin are visible. Intrahepatic vessels are enhanced.,
+s0029,yes,full,indeterminate,consistent,Chest-to-pelvis field includes both hepatic limits. Vascular timing is unclear.,
+s0038,yes,full,venous-appearing,consistent,The dome and inferior tip are included and hepatic veins are conspicuous.,
+s0040,yes,full,venous-appearing,consistent,"Multiplanar views include the liver between lung bases and right kidney, with enhancing hepatic vessels.",
+s0119,yes,full,indeterminate,consistent,Both hepatic limits appear in the scan. Grain and weak vessel contrast limit phase assessment.,
+s0230,yes,partial,indeterminate,indeterminate,The chest acquisition ends within the liver inferiorly. Noise obscures vascular detail.,
+s0235,yes,full,venous-appearing,consistent,The dome and caudal tip are in view. The main portal branches opacify.,
+s0236,yes,full,indeterminate,consistent,Hepatic contours are visible above the kidneys. Sampling does not distinguish acquisition phase.,
+s0244,yes,full,venous-appearing,consistent,Lung bases and inferior hepatic edge bracket the liver. Portal branches are enhanced.,
+s0291,yes,uncertain,venous-appearing,consistent,Liver is clearly visible with opacified vessels. The dome approaches the superior field limit.,
+s0295,no,absent,indeterminate,not applicable,The field covers the neck and lung apices.,head/neck
+s0308,yes,full,indeterminate,indeterminate,The liver under the right diaphragm and its inferior edge are included. Phase is unclear.,
+s0311,yes,full,venous-appearing,consistent,The hepatic outline lies within the thoracoabdominal field. Intrahepatic branches enhance.,
+s0423,yes,full,indeterminate,consistent,The chest-to-pelvis acquisition includes the liver. Aortic enhancement is evident but phase is uncertain.,
+s0440,yes,full,venous-appearing,consistent,Dome and inferior border are visible with opacified branching hepatic vessels.,
+s0441,yes,full,venous-appearing,consistent,The right lobe tapers above the pelvis. Enhancing hepatic branches are seen despite image noise.,
+s0450,yes,partial,indeterminate,consistent,The uppermost image cuts through a broad section of liver. Vessel contrast is weak.,
+s0459,yes,partial,arterial-appearing,consistent,The thoracic acquisition ends within the liver inferiorly. Aorta and arterial branches are strongly enhanced.,
+s0468,yes,partial,arterial-appearing,consistent,The leg-to-abdomen acquisition ends through the dome. The arterial runoff is conspicuously opacified.,
+s0470,yes,partial,arterial-appearing,consistent,The inferior edge of the chest series cuts through the liver. Thoracic arteries enhance strongly.,
+s0482,yes,partial,indeterminate,consistent,The head and thorax series reaches only part of the liver at its inferior edge.,
+s0499,yes,full,venous-appearing,consistent,"Chest, abdomen and pelvis bracket the liver. Intrahepatic veins enhance.",
+s0505,yes,full,indeterminate,consistent,The dome and lower hepatic margin are visible. Vascular timing is difficult to assign.,
+s0543,yes,full,indeterminate,possible excess,The liver is contained between the lower thorax and pelvis. Enhancement is present but timing is unclear.,
+s0561,yes,full,venous-appearing,consistent,Both liver limits are included. Contrast fills multiple intrahepatic branches.,
+s0667,yes,full,indeterminate,consistent,The chest-to-pelvis series includes the entire apparent outline. Vascular conspicuity is limited.,
+s0673,no,absent,indeterminate,not applicable,"The images cover the thighs, pelvis and lower abdomen. No convincing liver tissue is visible.",pelvis/lower limb
+s0684,yes,partial,arterial-appearing,consistent,Only the dome enters the inferior cardiac slices. The left heart and aorta are densely enhanced.,
+s0687,yes,full,venous-appearing,consistent,The liver is contained in the abdominal portion. Hepatic vessels and renal parenchyma enhance.,
+s0735,yes,partial,indeterminate,consistent,The chest scan ends in the upper abdomen with the caudal liver outside the field.,
+s0753,yes,partial,arterial-appearing,consistent,The inferior chest slices intersect the liver. Thoracic arterial enhancement predominates.,
+s0802,yes,partial,indeterminate,indeterminate,The thoracic field clips the caudal liver. Marked grain limits the phase assessment.,
+s0829,yes,partial,indeterminate,consistent,The dome is included but a broad hepatic cross-section meets the lower image limit.,
+s0907,uncertain,uncertain,indeterminate,indeterminate,Thighs and pelvis dominate. A tiny inferior liver tip at the upper boundary cannot be identified confidently.,
+s0923,yes,full,indeterminate,consistent,The broad torso field brackets the hepatic dome and tip. Timing is unclear.,
+s0933,yes,full,indeterminate,possible excess,Wide head-to-pelvis coverage includes the liver. The organ is small on the overview views.,
+s0951,uncertain,uncertain,indeterminate,indeterminate,The upper edge of this pelvic study reaches lower abdominal soft tissues. A tiny hepatic tip cannot be confirmed.,
+s0994,yes,full,venous-appearing,consistent,Thorax and pelvis bracket the hepatic outline. Portal branches enhance.,
+s1051,no,absent,indeterminate,not applicable,"The series spans lung apices, neck and skull base.",head/neck
+s1053,no,absent,indeterminate,not applicable,The restricted field is centred on one hip and thigh.,pelvis/lower limb
+s1057,no,absent,indeterminate,not applicable,The scan is centred on the pelvis and proximal femora. Upper abdominal organs are outside the field.,pelvis/lower limb
+s1075,no,absent,indeterminate,not applicable,The field extends from upper mediastinum to head.,head/neck
+s1094,yes,partial,arterial-appearing,consistent,Opacified thoracic vessels and heart are conspicuous. The inferior images cut through the liver.,
+s1096,yes,partial,indeterminate,indeterminate,Oblique body positioning and short longitudinal coverage show only the upper liver at the scan edge.,
+s1112,no,absent,indeterminate,not applicable,"The field includes the upper mediastinum, neck and head.",head/neck
+s1119,yes,partial,indeterminate,consistent,"The dome is well seen, but noise and the inferior limit make inclusion of the caudal tip uncertain.",
+s1121,yes,partial,venous-appearing,consistent,The superior end of the leg-to-abdomen series cuts through enhancing hepatic vessels and parenchyma.,
+s1152,yes,full,indeterminate,consistent,The head-to-pelvis field includes both hepatic margins. Enhancement timing is unclear.,
+s1174,yes,full,venous-appearing,consistent,The liver is bracketed by lung bases and lower abdomen. Portal and hepatic branches enhance.,
+s1176,yes,full,indeterminate,consistent,The dome and much of the lower liver are visible. Grain and the lower scan edge limit assessment of the tip.,
+s1184,no,absent,indeterminate,not applicable,The acquisition extends from upper mediastinum through the head.,head/neck
+s1192,no,absent,indeterminate,not applicable,"The thoracic inlet, neck and head are visible. The liver is outside this field.",head/neck
+s1195,no,absent,indeterminate,not applicable,The axial series runs from upper chest to skull base.,head/neck
+s1212,yes,full,arterial-appearing,consistent,The liver fits within the field. The aorta is densely enhanced with strong renal cortical contrast.,
+s1240,yes,full,venous-appearing,consistent,The upper abdomen is included down past the liver. Intrahepatic vessels enhance.,
+s1248,yes,full,arterial-appearing,consistent,The chest-to-pelvis study shows the dome and tip. Bright arterial contrast exceeds liver vessel conspicuity.,
+s1249,yes,full,indeterminate,consistent,The head-to-thigh field includes both ends of the liver. Strong vascular enhancement is present.,
+s1276,yes,full,indeterminate,indeterminate,The hepatic outline lies within chest-to-pelvis coverage. Image noise limits phase assignment.,
+s1322,yes,full,indeterminate,consistent,Lower thorax and pelvis bracket the hepatic margins. Vascular detail is limited by grain.,
+s1323,yes,partial,arterial-appearing,consistent,Thoracic arteries and right heart opacify strongly. The first axial image intersects a broad hepatic section.,
+s1347,yes,full,indeterminate,consistent,The hepatic outline is contained in the upper abdominal field. Vessel enhancement is inconspicuous.,
+s1355,yes,partial,indeterminate,consistent,The uppermost axial slice passes through the lower right hepatic lobe and both kidneys.,
+s1357,yes,partial,indeterminate,consistent,The upper edge of this pelvis and thigh scan contains a lateral wedge compatible with inferior liver.,
+s1377,yes,full,arterial-appearing,consistent,Dome and tip are visible. There is pronounced aortic and arterial branch enhancement.,
+s1386,yes,full,arterial-appearing,consistent,Hepatic limits are in view. The aorta and upper abdominal arterial branches are brightly opacified.,
+s1406,no,absent,indeterminate,not applicable,The available anatomy is confined to the face and head.,head/neck
+s1407,no,absent,indeterminate,not applicable,"The noisy, short acquisition contains facial structures and paranasal sinuses.",head/neck
+s1408,no,absent,indeterminate,not applicable,Head images span the skull base and brain.,head/neck
+s1409,no,absent,indeterminate,not applicable,The scan covers the head and skull base.,head/neck
+s1410,no,absent,indeterminate,not applicable,The field is centred on the orbits and brain.,head/neck
+s1411,yes,full,indeterminate,consistent,The series brackets the liver above and below. Little vascular contrast is evident.,
+s1412,yes,full,indeterminate,possible excess,The right diaphragm and inferior hepatic edge are included. Vascular timing is unclear.,
+s1413,yes,full,indeterminate,indeterminate,The hepatic extent appears included. Streak and low soft-tissue contrast degrade the abdominal views.,
+s1414,yes,full,venous-appearing,consistent,The entire apparent liver lies in the field. There is marked portal venous opacification.,
+s1415,yes,full,indeterminate,consistent,The hepatic limits appear included. Beam-hardening and lines cross portions of the upper abdomen.,
+s1416,no,absent,indeterminate,not applicable,The field is confined to the head.,head/neck
+s1417,no,absent,indeterminate,not applicable,Skull base and brain occupy the scan.,head/neck
+s1418,yes,full,indeterminate,consistent,Pelvis and lower chest bracket the liver. Intravascular contrast is inconspicuous.,
+s1419,no,absent,indeterminate,not applicable,The acquisition covers the head.,head/neck
+s1420,yes,uncertain,arterial-appearing,consistent,Pulmonary vessels are intensely opacified. The liver is present but its lowest extent is hard to establish.,
+s1421,yes,full,indeterminate,consistent,The hepatic limits lie inside the abdomen and lower chest field. Vessels and urinary tract are opacified.,
+s1422,yes,full,indeterminate,consistent,Liver dome and inferior tip appear within the field. Urinary collecting systems are bright.,
+s1423,yes,full,indeterminate,possible excess,The lower chest and pelvis bracket the liver. The inferior border is poorly separated from adjacent soft tissue.,
+s1424,yes,uncertain,indeterminate,indeterminate,The superior axial boundary intersects liver adjacent to the heart. The scan does not clearly extend past the dome.,
+s1425,yes,full,venous-appearing,consistent,The dome and lower tip lie within the short abdominal field. Portal and hepatic branches enhance.,
+s1426,yes,full,indeterminate,consistent,The scan extends above the dome and below the right hepatic tip. Vessel contrast is limited.,
+s1427,yes,full,indeterminate,consistent,Upper abdomen views bracket the liver. Dense bowel contents are apparent without clear hepatic vascular timing.,
+s1428,yes,full,indeterminate,consistent,The liver lies between lower chest and lower abdomen. The body is small in a wide field of view.,
+s1429,no,absent,indeterminate,not applicable,"Thigh, pelvis and lower abdominal images end below any convincing hepatic tissue.",pelvis/lower limb

@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "If you use this software or data, please cite both the article and the archived release."
+title: "Physical-distance slice sampling and training-seed sensitivity in 2.5D liver CT segmentation: code, protocols and measurements"
+version: "1.0.0"
+date-released: "2026-11-29"
+doi: "10.5281/zenodo.24644452"
+license: MIT
+repository-code: "https://github.com/b-kiani/Physical-distance-slice-sampling-and-training-seed-sensitivity-in-2.5D-liver-CT-segmentation"
+keywords:
+  - computed tomography
+  - liver segmentation
+  - 2.5D convolutional neural network
+  - slice sampling
+  - reproducibility
+  - training-seed variability
+  - Hausdorff distance
+authors:
+  - family-names: "Kiani Kalejahi"
+    given-names: "Behnam"
+    orcid: "https://orcid.org/0000-0002-7118-0382"
+    affiliation: "Central Asian University, Tashkent, Uzbekistan; INTI International University, Nilai, Malaysia"
+    email: "b.kiani@centralasian.uz"
+  - family-names: "Rajabi"
+    given-names: "Mohammad Javad"
+    affiliation: "INTI International University, Nilai, Malaysia"
+preferred-citation:
+  type: article
+  title: "Physical-distance slice sampling and training-seed sensitivity in 2.5D liver CT segmentation: a two-stage matched-seed study"
+  authors:
+    - family-names: "Kiani Kalejahi"
+      given-names: "Behnam"
+      orcid: "https://orcid.org/0000-0002-7118-0382"
+    - family-names: "Rajabi"
+      given-names: "Mohammad Javad"
+  journal: "BMC Medical Imaging"
+  year: 2026
+  notes: "Submitted"
